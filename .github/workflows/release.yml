@@ -1,0 +1,106 @@
+# Runs when the release PR is merged and the v* tag exists: the mutation check, the desktop and Android builds, the
+# production web deploy, and the desktop installers attached to a DRAFT GitHub release.
+# Builds are unsigned (code signing and auto-update are out of scope for v1). The owner publishes the draft.
+# Note: a tag made with the default GITHUB_TOKEN does not start this workflow. It starts once release-please uses the
+# release token the owner creates by hand (docs/PROGRESS.md); until then run it from the Actions tab.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Mutation testing (Stryker) on packages/core. It reports the score; the pass mark is set once the first score is
+  # known (docs/TEST-PLAN.md), so `thresholds.break` is not set yet and this step cannot block a release.
+  mutation:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Stryker on packages/core
+        working-directory: packages/core
+        run: pnpm dlx --package @stryker-mutator/core@10.1.1 --package @stryker-mutator/vitest-runner@10.1.1 stryker run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-report
+          path: packages/core/reports/mutation
+          if-no-files-found: warn
+
+  # The same builds and size budgets as every push to main (platforms.yml).
+  platforms:
+    uses: ./.github/workflows/platforms.yml
+
+  # Desktop installers for the draft release, built by tauri-action (it also names and uploads them).
+  desktop-release:
+    needs: platforms
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Linux system libraries for the webview
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/desktop/src-tauri
+      - run: pnpm --filter @sudocode/web build
+      - working-directory: apps/desktop
+        run: pnpm tauri icon ../web/public/icon.svg
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tauriScript: pnpm tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: Sudocode ${{ github.ref_name }}
+          releaseDraft: true
+
+  # The APK goes to the same draft release.
+  apk-release:
+    needs: platforms
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-apk
+      - name: Attach the APK to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --title "Sudocode $GITHUB_REF_NAME" --notes ""
+          gh release upload "$GITHUB_REF_NAME" sudocode.apk --repo "$GITHUB_REPOSITORY" --clobber
+
+  # The website at sudocode.learnc.xyz (skipped with a notice while the Cloudflare secrets are missing).
+  web:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-production.yml
+    secrets: inherit

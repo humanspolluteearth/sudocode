@@ -35,3 +35,7 @@ ui-compare-out/
 # Desktop and Android shell: icons are generated in CI from apps/web/public/icon.svg; Android project is generated
 apps/desktop/src-tauri/icons/
 apps/desktop/src-tauri/gen/
+
+# Stryker
+packages/core/reports/
+packages/core/.stryker-tmp/
