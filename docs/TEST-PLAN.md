@@ -116,5 +116,6 @@ Web hosting: Cloudflare (Workers with static assets; `apps/web/public/_headers` 
 - `fuzz` and `property` nightly jobs run `tests/property/` with `SUDOCODE_RUNS=20000` (PR runs use the default 300).
 - `perf` runs `tests/perf/`: a 200,000-iteration loop must finish in 5 s, and five repeated runs may grow the heap by
   at most 100 MB. The budgets are deliberately loose (about 10x the first measurement) so they catch a regression, not noise.
-- Stryker: not run yet. The sandbox had no network, so it could not be installed. No score is recorded and the release
-  threshold is NOT set; see docs/review/M5.md.
+- Stryker: config in `packages/core/stryker.config.json`; `release.yml` runs it on a `v*` tag and keeps the report as an
+  artifact. No score is recorded yet and the pass mark (`thresholds.break`) is NOT set: set it from the first CI score
+  (docs/review/M11.md). It is run with `pnpm dlx` in CI because its dependencies (rxjs) were not in the offline store.
