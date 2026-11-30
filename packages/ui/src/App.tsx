@@ -10,6 +10,7 @@ import { useLayout, type CompactView } from "./compact.ts";
 import { Editor, type EditorHandle } from "./Editor.tsx";
 import { GuidePage, guideFromSearch, guideUrl, type GuideId } from "./GuidePage.tsx";
 import { toolFlags } from "./tools.ts";
+import { browserHost, type PlatformHost } from "./host.ts";
 import { useWorkspace } from "./use-workspace.ts";
 import { FileTabs } from "./FileTabs.tsx";
 import { applyWrite, loadFiles, putFile, removeFile, saveFiles } from "./files-store.ts";
@@ -40,9 +41,11 @@ const LANGUAGE_NAMES = { edexcel: "Edexcel pseudocode", cie: "Cambridge 9618 pse
 export interface AppProps {
   /** Without workers (tests, a bare page) the app shows the editor but Run stays disabled. */
   workers?: WorkerFactories;
+  /** Where files come from and go to, and the native menu. The browser when missing. */
+  host?: PlatformHost;
 }
 
-export function App({ workers }: AppProps) {
+export function App({ workers, host = browserHost }: AppProps) {
   const [prefs, setPrefs] = useState(loadPreferences);
   const [diagnostics, setDiagnostics] = useState<readonly Diagnostic[]>([]);
   const [run, dispatch] = useReducer(runReducer, initialRunView);
@@ -87,6 +90,23 @@ export function App({ workers }: AppProps) {
       editor.current?.clearBreakpoints();
     },
     setNote,
+    host,
+  );
+  // Native menu commands run the same actions as the in-page File menu. The ref keeps the listener on the
+  // latest handlers without re-subscribing after every render.
+  const menuActions = useRef(files$);
+  menuActions.current = files$;
+  useEffect(
+    () =>
+      host.onMenuCommand?.((command) => {
+        const w = menuActions.current;
+        if (command === "new") w.newFile();
+        else if (command === "open") w.openFiles();
+        else if (command === "save") w.save();
+        else if (command === "saveAs") w.saveAs();
+        else w.saveAll();
+      }),
+    [host],
   );
   const { current } = files$;
   const { source, language } = current;

@@ -31,3 +31,7 @@ Thumbs.db
 playwright-report/
 test-results/
 ui-compare-out/
+
+# Desktop and Android shell: icons are generated in CI from apps/web/public/icon.svg; Android project is generated
+apps/desktop/src-tauri/icons/
+apps/desktop/src-tauri/gen/

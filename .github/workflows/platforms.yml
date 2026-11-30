@@ -1,0 +1,71 @@
+# Builds the desktop apps (Tauri 2) on Windows, macOS and Linux. Runs on every push to main, and release.yml calls it.
+# Builds are unsigned (code signing is out of scope for v1). Nothing here uses a secret.
+name: platforms
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-22.04, not latest: the AppImage then runs on older Linux computers too.
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Linux system libraries for the webview
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Build the web app the window loads
+        run: pnpm --filter @sudocode/web build
+      - name: Make the icons from the web app icon
+        working-directory: apps/desktop
+        run: pnpm tauri icon ../web/public/icon.svg
+      - name: Make Cargo.lock if the repository has none
+        working-directory: apps/desktop/src-tauri
+        shell: bash
+        run: test -f Cargo.lock || cargo generate-lockfile
+      - name: Build the installer
+        working-directory: apps/desktop
+        run: pnpm tauri build --config '{"build":{"beforeBuildCommand":""}}'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/**/*.msi
+            apps/desktop/src-tauri/target/release/bundle/**/*.exe
+            apps/desktop/src-tauri/target/release/bundle/**/*.dmg
+            apps/desktop/src-tauri/target/release/bundle/**/*.deb
+            apps/desktop/src-tauri/target/release/bundle/**/*.AppImage
+            apps/desktop/src-tauri/target/release/bundle/**/*.rpm
+          if-no-files-found: error
+      # Cargo.lock is made here because nothing is installed on the laptop; the owner commits it from this artifact.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'ubuntu-22.04'
+        with:
+          name: Cargo.lock
+          path: apps/desktop/src-tauri/Cargo.lock
+          if-no-files-found: error
