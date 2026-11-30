@@ -1,7 +1,8 @@
 // The open files and what can be done with them: new, close, switch, save, open and convert. App.tsx owns the
 // run and the editor; this hook owns the tabs, so each stays under a readable size.
 import { useRef, useState } from "react";
-import { downloadText, parseFileName, pickTextFiles, typeOf, type SaveType } from "./file-io.ts";
+import { parseFileName, typeOf, type SaveType } from "./file-io.ts";
+import { browserHost, type PlatformHost } from "./host.ts";
 import type { Note } from "./NoteBanner.tsx";
 import type { PseudocodeLanguage } from "./preferences.ts";
 import {
@@ -57,6 +58,7 @@ export function useWorkspace(
   first: { language: PseudocodeLanguage; source: string },
   beforeChange: () => void,
   setNote: (note: Note | null) => void,
+  host: PlatformHost = browserHost,
 ): WorkspaceHook {
   const [ws, setWs] = useState(() => initialWorkspace(first.language, first.source));
   const [dialog, setDialog] = useState<WorkspaceHook["dialog"]>(null);
@@ -74,14 +76,14 @@ export function useWorkspace(
     update(next);
   };
 
-  const download = (id: number, as?: { name: string; type: SaveType }) => {
+  /** Saves one tab through the host; the tab is marked saved under the name that was really written. */
+  const download = async (id: number, as?: { name: string; type: SaveType }): Promise<void> => {
     const tab = latest.current.tabs.find((t) => t.id === id);
     if (tab === undefined) return;
     const ext = as?.type ?? typeOf(tab.language);
-    const name = as?.name ?? tab.name;
-    downloadText(`${name}.${ext}`, tab.source);
-    const language =
-      as === undefined || as.type === "txt" ? tab.language : parseFileName(`x.${as.type}`, tab.language).language;
+    const written = await host.saveText(`${as?.name ?? tab.name}.${ext}`, tab.source);
+    if (written === null) return;
+    const { name, language } = parseFileName(written, tab.language);
     update(markSaved(latest.current, id, { name, language }));
   };
 
@@ -107,17 +109,20 @@ export function useWorkspace(
       if (id !== latest.current.activeId) changed(switchTab(latest.current, id));
     },
     save: () => {
-      if (current.named) download(current.id);
+      if (current.named) void download(current.id);
       else setDialog({ name: current.name, type: typeOf(current.language) });
     },
     saveAs: () => {
       setDialog({ name: current.name, type: typeOf(current.language) });
     },
     saveAll: () => {
-      for (const tab of latest.current.tabs) if (isDirty(tab) || !tab.named) download(tab.id);
+      // One at a time: with real files each save may open its own dialog.
+      void (async () => {
+        for (const tab of latest.current.tabs) if (isDirty(tab) || !tab.named) await download(tab.id);
+      })();
     },
     openFiles: () => {
-      void pickTextFiles().then((picked) => {
+      void host.openFiles().then((picked) => {
         let next = latest.current;
         for (const f of picked) {
           const { name, language } = parseFileName(f.name, activeTab(next).language);
@@ -154,7 +159,7 @@ export function useWorkspace(
     dialog,
     finishSave: (name, type) => {
       setDialog(null);
-      download(current.id, { name, type });
+      void download(current.id, { name, type });
     },
     cancelSave: () => {
       setDialog(null);

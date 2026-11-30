@@ -1,0 +1,28 @@
+[package]
+name = "sudocode-desktop"
+version = "0.1.0"
+description = "Sudocode desktop and Android app"
+license = "AGPL-3.0-only"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+# The name is also the Android library name. Android loads the app as a shared library (cdylib).
+name = "sudocode_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+
+# Small installers (CLAUDE.md: installs 10-100 MB).
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
