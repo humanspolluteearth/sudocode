@@ -100,11 +100,27 @@ export function App({ workers, host = browserHost }: AppProps) {
     () =>
       host.onMenuCommand?.((command) => {
         const w = menuActions.current;
-        if (command === "new") w.newFile();
-        else if (command === "open") w.openFiles();
-        else if (command === "save") w.save();
-        else if (command === "saveAs") w.saveAs();
-        else w.saveAll();
+        switch (command) {
+          case "new":
+            w.newFile();
+            break;
+          case "open":
+            w.openFiles();
+            break;
+          case "save":
+            w.save();
+            break;
+          case "saveAs":
+            w.saveAs();
+            break;
+          case "saveAll":
+            w.saveAll();
+            break;
+          default: {
+            const unreachable: never = command;
+            throw new Error(`unknown menu command ${String(unreachable)}`);
+          }
+        }
       }),
     [host],
   );
