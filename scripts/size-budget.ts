@@ -28,6 +28,17 @@ export function judge(bytes: number, budget: number): { ok: boolean; message: st
       };
 }
 
+/** The same verdict for one built file (an installer or an APK), in MB because these are tens of MB. */
+export function judgeFile(label: string, bytes: number, budget: number): { ok: boolean; message: string } {
+  const mb = (n: number): string => `${(n / 1024 / 1024).toFixed(1)} MB`;
+  return bytes <= budget
+    ? { ok: true, message: `${label} is ${mb(bytes)}, within the ${mb(budget)} budget.` }
+    : {
+        ok: false,
+        message: `${label} is ${mb(bytes)}, over the ${mb(budget)} budget by ${mb(bytes - budget)}. Trim it, or raise scripts/size-budget.json and say why in the PR.`,
+      };
+}
+
 if (import.meta.main) {
   const dir = process.argv[2] ?? "apps/web/dist";
   const budget = (JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as { gzipBytes: number }).gzipBytes;
