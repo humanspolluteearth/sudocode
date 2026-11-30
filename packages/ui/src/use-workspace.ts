@@ -77,14 +77,23 @@ export function useWorkspace(
   };
 
   /** Saves one tab through the host; the tab is marked saved under the name that was really written. */
-  const download = async (id: number, as?: { name: string; type: SaveType }): Promise<void> => {
+  const download = async (id: number, as?: { name: string; type: SaveType }): Promise<boolean> => {
     const tab = latest.current.tabs.find((t) => t.id === id);
-    if (tab === undefined) return;
+    if (tab === undefined) return true;
     const ext = as?.type ?? typeOf(tab.language);
-    const written = await host.saveText(`${as?.name ?? tab.name}.${ext}`, tab.source);
-    if (written === null) return;
-    const { name, language } = parseFileName(written, tab.language);
-    update(markSaved(latest.current, id, { name, language }));
+    try {
+      const written = await host.saveText(`${as?.name ?? tab.name}.${ext}`, tab.source);
+      if (written === null) return false; // the student cancelled the dialog
+      const { name, language } = parseFileName(written, tab.language);
+      update(markSaved(latest.current, id, { name, language }));
+      return true;
+    } catch {
+      setNote({
+        text: "Sudocode could not save that file. Check the folder allows saving, or pick another one.",
+        error: true,
+      });
+      return false;
+    }
   };
 
   return {
@@ -118,18 +127,26 @@ export function useWorkspace(
     saveAll: () => {
       // One at a time: with real files each save may open its own dialog.
       void (async () => {
-        for (const tab of latest.current.tabs) if (isDirty(tab) || !tab.named) await download(tab.id);
+        for (const tab of latest.current.tabs) {
+          // Cancelling one dialog stops the rest, so the student is not asked once per tab.
+          if ((isDirty(tab) || !tab.named) && !(await download(tab.id))) return;
+        }
       })();
     },
     openFiles: () => {
-      void host.openFiles().then((picked) => {
-        let next = latest.current;
-        for (const f of picked) {
-          const { name, language } = parseFileName(f.name, activeTab(next).language);
-          next = openTab(next, { name, language, source: f.text, named: true });
-        }
-        if (picked.length > 0) changed(next);
-      });
+      void host
+        .openFiles()
+        .then((picked) => {
+          let next = latest.current;
+          for (const f of picked) {
+            const { name, language } = parseFileName(f.name, activeTab(next).language);
+            next = openTab(next, { name, language, source: f.text, named: true });
+          }
+          if (picked.length > 0) changed(next);
+        })
+        .catch(() => {
+          setNote({ text: "Sudocode could not open that file. Check it is a text file you can read.", error: true });
+        });
     },
     convert: (to) => {
       const from = current.language;

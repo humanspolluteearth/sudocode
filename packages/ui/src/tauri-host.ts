@@ -57,6 +57,9 @@ export function createTauriHost(tauri: TauriGlobal): PlatformHost {
         .then((u) => {
           if (stopped) u();
           else unlisten = u;
+        })
+        .catch(() => {
+          // No native menu events (for example the page runs outside the shell): the in-page menu still works.
         });
       return () => {
         stopped = true;
