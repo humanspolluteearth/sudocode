@@ -2,6 +2,18 @@
 
 Newest entry first. Updated at the end of each milestone (and each session).
 
+## 1 Dec 2026: M11 (desktop, Android, release) built; v1.0.0 release PR left open
+
+- **PRs (squash-merged, CI green):** #174 tests (pending), #175 desktop shell (Tauri 2), #177 Windows fix, #178 Android APK in CI, #179 size budgets, #181 macOS fix, #180 `release.yml`, #182 `RELEASE-CHECKLIST.md`, and this docs PR. Details and decisions: `docs/review/M11.md`.
+- **State:** `platforms.yml` is green on main for Windows, macOS, Linux and the APK, with the installer and APK size budgets enforced. `release.yml` has NOT run yet (see M11.md: a manual run would publish to production). Step 4 UI checks (desktop minimum window, Android phone/tablet screenshots, 40 px touch targets) and the two reviewer subagents were not done in this run. The first Stryker run has not happened.
+- **Needs you, by hand:**
+  - Commit `Cargo.lock`: download the `Cargo.lock` artifact from the latest `platforms` run on main.
+  - Create the release-please token (a PAT or GitHub App token as a repo secret) so a tag starts `release.yml`; the default token cannot.
+  - Merge release PR #9 when ready (I never do), then publish the draft release.
+  - Test the APK on a real Android phone (install, type, run, Save, keyboard).
+  - Decide the Stryker dev dependency (not in the lockfile; CI uses `pnpm dlx`) and the pass mark once the first score exists.
+- **Next step:** M12 (not started).
+
 ## 25 Nov 2026: five fixes (nightly, bug link, Author, Save dialog, console input)
 
 - **PRs (squash-merged, CI green):** #153 nightly fix, #154 "Report a bug" link in the status bar, #155 Help > Author dialog, #156 Save and Settings dialog layout, #157 console input underline and caret.
