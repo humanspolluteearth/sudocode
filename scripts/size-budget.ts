@@ -39,10 +39,24 @@ export function judgeFile(label: string, bytes: number, budget: number): { ok: b
       };
 }
 
+type Budgets = { gzipBytes: number; desktopInstallerBytes: number; apkBytes: number };
+const budgets = (): Budgets => JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as Budgets;
+
 if (import.meta.main) {
-  const dir = process.argv[2] ?? "apps/web/dist";
-  const budget = (JSON.parse(readFileSync("scripts/size-budget.json", "utf8")) as { gzipBytes: number }).gzipBytes;
-  const verdict = judge(gzippedBytes(dir), budget);
-  console.log(verdict.message);
-  if (!verdict.ok) process.exitCode = 1;
+  const [first, key, ...paths] = process.argv.slice(2);
+  if (first === "--file") {
+    // `node scripts/size-budget.ts --file desktopInstallerBytes <file>...`: each built file must fit the budget.
+    if (key !== "desktopInstallerBytes" && key !== "apkBytes") throw new Error(`Unknown budget ${String(key)}`);
+    if (paths.length === 0) throw new Error("No files to check: the build produced nothing.");
+    const budget = budgets()[key];
+    for (const path of paths) {
+      const verdict = judgeFile(path.split("/").pop() ?? path, statSync(path).size, budget);
+      console.log(verdict.message);
+      if (!verdict.ok) process.exitCode = 1;
+    }
+  } else {
+    const verdict = judge(gzippedBytes(first ?? "apps/web/dist"), budgets().gzipBytes);
+    console.log(verdict.message);
+    if (!verdict.ok) process.exitCode = 1;
+  }
 }

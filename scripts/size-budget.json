@@ -1,1 +1,5 @@
-{ "gzipBytes": 430080 }
+{
+  "gzipBytes": 430080,
+  "desktopInstallerBytes": 94371840,
+  "apkBytes": 31457280
+}
