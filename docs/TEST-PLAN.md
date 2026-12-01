@@ -116,8 +116,7 @@ Web hosting: Cloudflare (Workers with static assets; `apps/web/public/_headers` 
 - `fuzz` and `property` nightly jobs run `tests/property/` with `SUDOCODE_RUNS=20000` (PR runs use the default 300).
 - `perf` runs `tests/perf/`: a 200,000-iteration loop must finish in 5 s, and five repeated runs may grow the heap by
   at most 100 MB. The budgets are deliberately loose (about 10x the first measurement) so they catch a regression, not noise.
-- Stryker: config in `packages/core/stryker.config.json`; `release.yml` runs it on a `v*` tag and keeps the report as an
-  artifact. Stryker uses its own `packages/core/vitest.stryker.config.ts`, which leaves out the whole `tests/perf`
+- Stryker: Mutation testing moves to its own workflow after v1. (`release.yml` no longer runs it.) The config stays in `packages/core/stryker.config.json`. Stryker uses its own `packages/core/vitest.stryker.config.ts`, which leaves out the whole `tests/perf`
   folder, the SH-13 200,000-nested-calls stress test in `driver.test.ts` and the SH-14 20-million-step debugger session in
   `tests/debugger`. Instrumented code is several times slower,
   and speed and memory tests measure the machine, not the logic, so they say nothing about mutants and time

@@ -129,14 +129,15 @@ describe("MISC platform: workflows", () => {
 
   platformTest(
     "release-workflow",
-    "release.yml builds on a v* tag: tauri-action, APK, web deploy, mutation check; actions pinned",
+    "release.yml builds on a v* tag: tauri-action, APK, web deploy, no mutation job; actions pinned",
     () => {
       const yaml = read(".github/workflows/release.yml");
       expect(yaml).toMatch(/tags:\s*\n\s*-\s*["']?v\*/);
       expect(yaml).toMatch(/tauri-apps\/tauri-action@/);
       expect(yaml).toMatch(/platforms\.yml/);
       expect(yaml).toMatch(/deploy-production\.yml/);
-      expect(yaml).toMatch(/stryker/i);
+      // Mutation testing is deferred until after v1 and is not part of a release.
+      expect(yaml).not.toMatch(/stryker/i);
       // Unsigned builds go to a DRAFT release; the owner decides when it becomes public (code signing is out of scope).
       expect(yaml).toMatch(/releaseDraft:\s*true/);
       expect(pinned(yaml)).toEqual([]);
