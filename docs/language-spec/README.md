@@ -11,6 +11,7 @@ These files are the source of truth for how Sudocode behaves. Claude must not fi
 | `cie-9618.md` | Cambridge 9618 pseudocode (CIE-) |
 | `python-subset.md` | The Python subset, matching CPython 3.12 (PY-) |
 | `converter.md` | How programs are converted between the languages (CNV-) |
+| `practice.md` | Practice challenges, grading, progress and the Practice UI (PRC-), PROPOSED |
 
 ## Status tags
 
