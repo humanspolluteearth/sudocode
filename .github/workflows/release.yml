@@ -1,10 +1,10 @@
-# Runs when the release PR is merged and the v* tag exists: the mutation check, the desktop and Android builds, the
+# Runs when the release PR is merged and the v* tag exists: the desktop and Android builds, the
 # production web deploy, and the desktop installers attached to a DRAFT GitHub release.
 # Builds are unsigned (code signing and auto-update are out of scope for v1). The owner publishes the draft.
 # Note: a tag made with the default GITHUB_TOKEN does not start this workflow. It starts once release-please uses the
 # release token the owner creates by hand (docs/PROGRESS.md); until then run it from the Actions tab.
-# A manual run is a DRY RUN by default: it builds the desktop apps, the APK and the web app and runs Stryker, but skips
-# the GitHub release and the production deploy. Only a v* tag (or dry_run=false) publishes.
+# A manual run is a DRY RUN by default: it builds the desktop apps, the APK and the web app, but skips
+# the GitHub release and the production deploy. Mutation testing is not part of a release (mutation.yml). Only a v* tag (or dry_run=false) publishes.
 name: release
 
 on:
@@ -26,36 +26,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Mutation testing (Stryker) on packages/core. It reports the score; the pass mark is set once the first score is
-  # known (docs/TEST-PLAN.md), so `thresholds.break` is not set yet and this step cannot block a release.
-  mutation:
-    runs-on: ubuntu-22.04
-    # 24,970 mutants take hours (a 104-mutant file took about 1 minute on 2 workers); GitHub allows up to 360 minutes.
-    timeout-minutes: 330
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
-      # The converter round-trip tests run each converted program in CPython 3.12, and Stryker's first run needs them to pass.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      # Stryker is not a project dependency yet, so install it in a scratch folder and point it at the vitest plugin by
-      # path (under `pnpm dlx` it cannot find the plugin). Vitest itself still comes from the project.
-      - name: Install Stryker
-        run: |
-          mkdir "$RUNNER_TEMP/stryker"
-          npm install --prefix "$RUNNER_TEMP/stryker" --no-audit --no-fund @stryker-mutator/core@10.1.1 @stryker-mutator/vitest-runner@10.1.1 typescript@6.0.3
-      - name: Stryker on packages/core
-        working-directory: packages/core
-        run: |
-          "$RUNNER_TEMP/stryker/node_modules/.bin/stryker" run --plugins "$RUNNER_TEMP/stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/index.js"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: mutation-report
-          path: packages/core/reports/mutation
-          if-no-files-found: warn
-
   # The same builds and size budgets as every push to main (platforms.yml).
   platforms:
     uses: ./.github/workflows/platforms.yml

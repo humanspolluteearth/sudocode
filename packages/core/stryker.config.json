@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/core/schema/stryker-schema.json",
   "testRunner": "vitest",
   "mutate": ["src/**/*.ts", "!src/**/*.test.ts"],
-  "reporters": ["clear-text", "json"],
+  "reporters": ["progress-append-only", "html", "json"],
   "jsonReporter": {
     "fileName": "reports/mutation/mutation.json"
   },
@@ -16,5 +16,10 @@
     "configFile": "vitest.stryker.config.ts"
   },
   "inPlace": true,
-  "ignoreStatic": true
+  "ignoreStatic": true,
+  "htmlReporter": {
+    "fileName": "reports/mutation/mutation.html"
+  },
+  "incremental": true,
+  "incrementalFile": "reports/incremental/stryker-incremental.json"
 }
