@@ -30,10 +30,29 @@ jobs:
   platforms:
     uses: ./.github/workflows/platforms.yml
 
-  # Desktop installers for the draft release, built by tauri-action (it also names and uploads them).
+  # release-please pushes the tag first and creates the GitHub release a few seconds later. Wait for it, so the
+  # installers and the APK go onto that one release instead of tauri-action making a second draft (seen on v1.0.0).
+  wait-for-release:
+    if: github.event_name == 'push' || !inputs.dry_run
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Wait up to 10 minutes for the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && exit 0
+            sleep 10
+          done
+          echo "::warning::No release for $GITHUB_REF_NAME yet; the build will create a draft."
+
+  # Desktop installers for the release, built by tauri-action (it also names and uploads them).
   desktop-release:
     if: github.event_name == 'push' || !inputs.dry_run
-    needs: platforms
+    needs: [platforms, wait-for-release]
     permissions:
       contents: write
     strategy:
@@ -69,10 +88,10 @@ jobs:
           releaseName: Sudocode ${{ github.ref_name }}
           releaseDraft: true
 
-  # The APK goes to the same draft release.
+  # The APK goes to the same release.
   apk-release:
     if: github.event_name == 'push' || !inputs.dry_run
-    needs: platforms
+    needs: [platforms, wait-for-release]
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
