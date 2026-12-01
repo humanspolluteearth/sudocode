@@ -35,3 +35,5 @@ These were looked at and left out of the first release, on purpose:
 | Extra helper functions the exam does not have | Sudocode follows the official command set                           |
 
 The reasons for these choices are in the [decisions log](DECISIONS.md) and the [language spec](language-spec/README.md).
+
+- Mutation testing moves to its own workflow after v1.

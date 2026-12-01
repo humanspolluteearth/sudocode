@@ -136,12 +136,8 @@ describe("MISC platform: workflows", () => {
       expect(yaml).toMatch(/tauri-apps\/tauri-action@/);
       expect(yaml).toMatch(/platforms\.yml/);
       expect(yaml).toMatch(/deploy-production\.yml/);
-      // Mutation testing moved to its own report-only workflow (mutation.yml) and no longer runs with a release.
+      // Mutation testing is deferred until after v1 and is not part of a release.
       expect(yaml).not.toMatch(/stryker/i);
-      const mutation = read(".github/workflows/mutation.yml");
-      expect(mutation).toMatch(/stryker/i);
-      expect(mutation).toMatch(/timeout-minutes:\s*330/);
-      expect(pinned(mutation)).toEqual([]);
       // Unsigned builds go to a DRAFT release; the owner decides when it becomes public (code signing is out of scope).
       expect(yaml).toMatch(/releaseDraft:\s*true/);
       expect(pinned(yaml)).toEqual([]);

@@ -116,14 +116,7 @@ Web hosting: Cloudflare (Workers with static assets; `apps/web/public/_headers` 
 - `fuzz` and `property` nightly jobs run `tests/property/` with `SUDOCODE_RUNS=20000` (PR runs use the default 300).
 - `perf` runs `tests/perf/`: a 200,000-iteration loop must finish in 5 s, and five repeated runs may grow the heap by
   at most 100 MB. The budgets are deliberately loose (about 10x the first measurement) so they catch a regression, not noise.
-- Stryker: config in `packages/core/stryker.config.json`. `mutation.yml` runs it (by hand and every Sunday); it is
-  report-only and no release depends on it. It splits `packages/core/src` into 5 shards by folder (runtime; cie+ir;
-  edexcel+messages; python+examples+runner+worker; converter+top-level files), each on its own runner with a 330-minute
-  limit, uploads each shard's report (html, json) even after a timeout, and a final job combines the shard scores into the
-  run summary (`scripts/mutation-summary.mjs`). Reporters: `progress-append-only` (the default bar only draws in a
-  terminal, so CI logs showed nothing), html and json. Incremental mode is on: the incremental file is cached per shard
-  between runs, so a later run only re-tests mutants whose code or tests changed.
-  Stryker uses its own `packages/core/vitest.stryker.config.ts`, which leaves out the whole `tests/perf`
+- Stryker: Mutation testing moves to its own workflow after v1. (`release.yml` no longer runs it.) The config stays in `packages/core/stryker.config.json`. Stryker uses its own `packages/core/vitest.stryker.config.ts`, which leaves out the whole `tests/perf`
   folder, the SH-13 200,000-nested-calls stress test in `driver.test.ts` and the SH-14 20-million-step debugger session in
   `tests/debugger`. Instrumented code is several times slower,
   and speed and memory tests measure the machine, not the logic, so they say nothing about mutants and time
@@ -132,6 +125,6 @@ Web hosting: Cloudflare (Workers with static assets; `apps/web/public/_headers` 
   tests that set no timeout of their own; a timeout written inside a test cannot be raised from config.
   `stryker.config.json` also sets `inPlace` (the sandbox copy sits two folders deeper, which breaks tests that read
   `docs/` by a relative path; CI is a throwaway checkout, and Stryker restores the files afterwards), `ignoreStatic`
-  (static mutants re-run the whole suite) and `concurrency` 4. Each shard allows 330 minutes.
+  (static mutants re-run the whole suite) and `concurrency` 4. The job allows 330 minutes.
   No score is recorded yet and the pass mark (`thresholds.break`) is NOT set: set it from the first CI score
   (docs/review/M11.md). It is run with `pnpm dlx` in CI because its dependencies (rxjs) were not in the offline store.
