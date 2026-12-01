@@ -34,6 +34,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # The converter round-trip tests run each converted program in CPython 3.12, and Stryker's first run needs them to pass.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       # Stryker is not a project dependency yet, so install it in a scratch folder and point it at the vitest plugin by
       # path (under `pnpm dlx` it cannot find the plugin). Vitest itself still comes from the project.
       - name: Install Stryker
