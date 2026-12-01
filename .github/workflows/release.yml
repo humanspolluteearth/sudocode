@@ -34,9 +34,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # Stryker is not a project dependency yet, so install it in a scratch folder and point it at the vitest plugin by
+      # path (under `pnpm dlx` it cannot find the plugin). Vitest itself still comes from the project.
+      - name: Install Stryker
+        run: |
+          mkdir "$RUNNER_TEMP/stryker"
+          npm install --prefix "$RUNNER_TEMP/stryker" --no-audit --no-fund @stryker-mutator/core@10.1.1 @stryker-mutator/vitest-runner@10.1.1 typescript@6.0.3
       - name: Stryker on packages/core
         working-directory: packages/core
-        run: pnpm dlx --package @stryker-mutator/core@10.1.1 --package @stryker-mutator/vitest-runner@10.1.1 --package typescript@6.0.3 stryker run
+        run: |
+          "$RUNNER_TEMP/stryker/node_modules/.bin/stryker" run --plugins "$RUNNER_TEMP/stryker/node_modules/@stryker-mutator/vitest-runner/dist/src/index.js"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
