@@ -30,7 +30,8 @@ jobs:
   # known (docs/TEST-PLAN.md), so `thresholds.break` is not set yet and this step cannot block a release.
   mutation:
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    # 24,970 mutants take hours (a 104-mutant file took about 1 minute on 2 workers); GitHub allows up to 360 minutes.
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

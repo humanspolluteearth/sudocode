@@ -124,5 +124,8 @@ Web hosting: Cloudflare (Workers with static assets; `apps/web/public/_headers` 
   out in Stryker's initial dry run. The tests and their timeouts are unchanged, and the normal config, `pnpm check`
   and CI still run them all. Stryker stays CI-only. `timeoutFactor`/`timeoutMS` in `stryker.config.json` (Stryker-only) can give more time to
   tests that set no timeout of their own; a timeout written inside a test cannot be raised from config.
+  `stryker.config.json` also sets `inPlace` (the sandbox copy sits two folders deeper, which breaks tests that read
+  `docs/` by a relative path; CI is a throwaway checkout, and Stryker restores the files afterwards), `ignoreStatic`
+  (static mutants re-run the whole suite) and `concurrency` 4. The job allows 330 minutes.
   No score is recorded yet and the pass mark (`thresholds.break`) is NOT set: set it from the first CI score
   (docs/review/M11.md). It is run with `pnpm dlx` in CI because its dependencies (rxjs) were not in the offline store.

@@ -10,9 +10,11 @@
     "high": 90,
     "low": 75
   },
-  "concurrency": 2,
+  "concurrency": 4,
   "timeoutMS": 30000,
   "vitest": {
     "configFile": "vitest.stryker.config.ts"
-  }
+  },
+  "inPlace": true,
+  "ignoreStatic": true
 }
