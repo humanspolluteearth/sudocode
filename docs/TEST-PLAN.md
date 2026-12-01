@@ -117,9 +117,11 @@ Web hosting: Cloudflare (Workers with static assets; `apps/web/public/_headers` 
 - `perf` runs `tests/perf/`: a 200,000-iteration loop must finish in 5 s, and five repeated runs may grow the heap by
   at most 100 MB. The budgets are deliberately loose (about 10x the first measurement) so they catch a regression, not noise.
 - Stryker: config in `packages/core/stryker.config.json`; `release.yml` runs it on a `v*` tag and keeps the report as an
-  artifact. Stryker uses its own `packages/core/vitest.stryker.config.ts`, which leaves out two stress tests by name: the
-  200,000-nested-calls test in `driver.test.ts` (SH-13 stress) and the heap-growth test in `tests/perf/perf.test.ts`.
-  Instrumented code is several times slower, so they time out in Stryker's initial dry run. The tests and their
-  timeouts are unchanged, and the normal config, `pnpm check` and CI still run them. Stryker stays CI-only.
+  artifact. Stryker uses its own `packages/core/vitest.stryker.config.ts`, which leaves out the whole `tests/perf`
+  folder and the SH-13 200,000-nested-calls stress test in `driver.test.ts`. Instrumented code is several times
+  slower, and speed and memory tests measure the machine, not the logic, so they say nothing about mutants and time
+  out in Stryker's initial dry run. The tests and their timeouts are unchanged, and the normal config, `pnpm check`
+  and CI still run them all. Stryker stays CI-only. If another test needs more time under instrumentation, raise
+  `timeoutFactor`/`timeoutMS` in `stryker.config.json` (Stryker-only) instead of excluding it.
   No score is recorded yet and the pass mark (`thresholds.break`) is NOT set: set it from the first CI score
   (docs/review/M11.md). It is run with `pnpm dlx` in CI because its dependencies (rxjs) were not in the offline store.
