@@ -8,11 +8,12 @@ See [Features](FEATURES.md).
 
 ## Coming next
 
-| Item            | What it means                                                       |
-| --------------- | ------------------------------------------------------------------- |
-| Desktop app     | Installers for Windows, Mac and Linux, with real files on your disk |
-| Android app     | An app you can install on an Android phone or tablet                |
-| More converting | More directions, for example Python to pseudocode                   |
+| Item            | What it means                                                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop app     | Installers for Windows, Mac and Linux, with real files on your disk                                                                                                                                                             |
+| Android app     | An app you can install on an Android phone or tablet                                                                                                                                                                            |
+| More converting | More directions, for example Python to pseudocode                                                                                                                                                                               |
+| Practice        | Hundreds of challenges you solve and check in the app, with a step-by-step roadmap for Edexcel IGCSE, Cambridge O Level and Cambridge AS & A Level (planned as M12 and M13). Plan: [practice/ROADMAPS.md](practice/ROADMAPS.md) |
 
 The version history is in the project's release notes.
 

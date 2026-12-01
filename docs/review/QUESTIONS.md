@@ -333,3 +333,75 @@ Recommended: A. Nothing is marked pending and the checker is unchanged; this pas
 **Proposal:** change the program to `DECLARE s : STRING` / `s <- "ab"` / `OUTPUT TO_UPPER(s)` and the message check to `/TO_UPPER/`. I did not edit the merged test; it stays in `tests/converter/pending.json`.
 
 **Answered (26 Nov 2026):** use `TO_UPPER`, as proposed. The test program and message check are changed and `CNV-23-refused` is out of `pending.json`.
+
+## Practice (M12/M13), asked 1 Dec 2026
+
+Background: `docs/practice/ROADMAPS.md`. Rules: `docs/language-spec/practice.md`.
+
+## Q61 (Practice): the 20 "past paper" questions at the end of each roadmap
+
+Cambridge says it does not grant permission to publish past-paper questions electronically, and Pearson papers are copyright too, so the app cannot ship real past-paper questions.
+**Option A (recommended):** original exam-style questions with the same shape and marks (5-20), each with a link to the official past-paper page it resembles ("Like 9618/22 Nov 2024 Q6"). PRC-06.
+**Option B:** only list and link the real past papers, with no auto-graded test suite.
+**Option C:** ask Cambridge and Pearson for permission first (fee, slow, usually refused for electronic use).
+
+**Answered (1 Dec 2026) Q61:** Option A, original exam-style questions linked to the paper they resemble.
+
+## Q62 (Practice): Cambridge O Level pseudocode dialect
+
+Sudocode runs the 9618 dialect. The O Level (2210/0478) pseudocode has different library routines: `SUBSTRING`, `ROUND`, `RANDOM()`, `LCASE`/`UCASE` on strings, `DIV(a, b)` and `MOD(a, b)` as functions.
+**Option A (recommended):** add an "O Level" profile to the Cambridge front end, with its own spec file (CIO- rows), language picker entry and file extension. Part of M12.
+**Option B:** write O Level challenges only in the subset both dialects share, and tell students which routines to avoid.
+
+**Answered (1 Dec 2026) Q62:** Option A, add an O Level profile (CIO- rows, picker entry, file extension) in M12.
+
+## Q63 (Practice): locked or open roadmap
+
+**Option A (recommended):** nothing is locked; the roadmap highlights "Next challenge" and shows progress.
+**Option B:** each unit unlocks when most of the previous unit is solved.
+
+**Answered (1 Dec 2026) Q63:** Option A, nothing locked; "Next challenge" and progress guide students.
+
+## Q64 (Practice): model answers
+
+The app is offline, so hidden tests ship with it.
+**Option A (recommended):** never ship reference solutions; after a pass, show a short "key idea" note instead.
+**Option B:** show the model answer after a pass, or after 3 failed submits.
+
+**Answered (1 Dec 2026) Q64:** Option A, no model answers shipped; a short key-idea note after a pass.
+
+## Q65 (Practice): how strict the output match is
+
+**Option A (recommended):** exact match after removing trailing spaces at line ends and trailing blank lines (PRC-12). Example: `Total: 42  ` passes against `Total: 42`; `total: 42` fails.
+**Option B:** also ignore letter case and repeated spaces.
+
+**Answered (1 Dec 2026) Q65:** Option A, exact match after trimming trailing spaces and trailing blank lines.
+
+## Q66 (Practice): where progress is kept
+
+**Option A (recommended):** on the device only, with export and import as a file (fits the "no accounts" decision in PRODUCT.md).
+**Option B:** optional account and sync (would reverse the privacy decision; not planned).
+
+**Answered (1 Dec 2026) Q66:** Option A, device only, with export and import as a file.
+
+## Q67 (Practice): difficulty labels
+
+**Option A (recommended):** Starter, Easy, Medium, Hard, Exam.
+**Option B:** Easy, Medium, Hard (as LeetCode), with exam questions as a separate tag.
+
+**Answered (1 Dec 2026) Q67:** Option A, Starter, Easy, Medium, Hard, Exam.
+
+## Q68 (Practice): size budget
+
+Practice code plus one track's content will add an estimated 40-80 kB gzipped, loaded only when Practice opens.
+**Option A (recommended):** a separate budget line for Practice (code and per-track content); the main bundle may grow by at most 5 kB.
+**Option B:** raise the single web budget.
+
+**Answered (1 Dec 2026) Q68:** Option A, a separate Practice budget line; main bundle grows at most 5 kB.
+
+## Q69-Q72 (Practice), asked and answered 1 Dec 2026
+
+- **Q69 content size:** about 280 unique challenges across tracks, in 8 batches.
+- **Q70 review:** after each batch, 5 challenges for me to solve by hand before the next batch.
+- **Q71 naming:** exam names: "Edexcel IGCSE (4CP0)", "Cambridge O Level / IGCSE (2210/0478)", "Cambridge AS & A Level (9618)".
+- **Q72 Edexcel final section:** mostly Python (Paper 2 practical style), some pseudocode reading and tracing.

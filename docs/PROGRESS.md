@@ -2,6 +2,8 @@
 
 Newest entry first. Updated at the end of each milestone (and each session).
 
+<<<<<<< HEAD
+
 ## 1 Dec 2026: M11 (desktop, Android, release) built; v1.0.0 release PR left open
 
 - **PRs (squash-merged, CI green):** #174 tests (pending), #175 desktop shell (Tauri 2), #177 Windows fix, #178 Android APK in CI, #179 size budgets, #181 macOS fix, #180 `release.yml`, #182 `RELEASE-CHECKLIST.md`, and this docs PR. Details and decisions: `docs/review/M11.md`.
@@ -13,6 +15,15 @@ Newest entry first. Updated at the end of each milestone (and each session).
   - Test the APK on a real Android phone (install, type, run, Save, keyboard).
   - Decide the Stryker dev dependency (not in the lockfile; CI uses `pnpm dlx`) and the pass mark once the first score exists.
 - **Next step:** M12 (not started).
+  \=======
+
+## 1 Dec 2026: Practice planned (M12, M13), not started
+
+- **New:** `docs/practice/ROADMAPS.md` (research, unit ladder, three roadmaps), `docs/language-spec/practice.md` (PRC- rows, PROPOSED), `docs/milestones/M12-practice-platform.md`, `docs/milestones/M13-practice-content.md`, prompts in `docs/milestones/PROMPTS.md`, Q61-Q68 in `docs/review/QUESTIONS.md`.
+- **Decided (1 Dec 2026):** Q61-Q72 all answered (original exam-style questions, an O Level pseudocode profile, open roadmap, key-idea notes instead of model answers, exact output match, progress on the device, five difficulty levels, a separate size budget, about 280 challenges, 5 hand checks per batch, exam names). PRC- rows are DECIDED.
+- **Next step:** finish M11, then M12.
+
+> > > > > > > 548123a (docs: plan Practice (M12 platform, M13 content), decisions Q61-Q72)
 
 ## 25 Nov 2026: five fixes (nightly, bug link, Author, Save dialog, console input)
 
