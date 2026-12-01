@@ -3,6 +3,8 @@
 # Builds are unsigned (code signing and auto-update are out of scope for v1). The owner publishes the draft.
 # Note: a tag made with the default GITHUB_TOKEN does not start this workflow. It starts once release-please uses the
 # release token the owner creates by hand (docs/PROGRESS.md); until then run it from the Actions tab.
+# A manual run is a DRY RUN by default: it builds the desktop apps, the APK and the web app and runs Stryker, but skips
+# the GitHub release and the production deploy. Only a v* tag (or dry_run=false) publishes.
 name: release
 
 on:
@@ -10,6 +12,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and test everything but do NOT deploy to production or touch GitHub releases"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -43,6 +50,7 @@ jobs:
 
   # Desktop installers for the draft release, built by tauri-action (it also names and uploads them).
   desktop-release:
+    if: github.event_name == 'push' || !inputs.dry_run
     needs: platforms
     permissions:
       contents: write
@@ -81,6 +89,7 @@ jobs:
 
   # The APK goes to the same draft release.
   apk-release:
+    if: github.event_name == 'push' || !inputs.dry_run
     needs: platforms
     runs-on: ubuntu-22.04
     timeout-minutes: 10
@@ -100,7 +109,22 @@ jobs:
 
   # The website at sudocode.learnc.xyz (skipped with a notice while the Cloudflare secrets are missing).
   web:
+    if: github.event_name == 'push' || !inputs.dry_run
     permissions:
       contents: read
     uses: ./.github/workflows/deploy-production.yml
     secrets: inherit
+
+  # Dry run only: the web build that the production deploy would ship, kept as an artifact instead.
+  web-dry-run:
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @sudocode/web build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: apps/web/dist
