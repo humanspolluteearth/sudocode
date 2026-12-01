@@ -2,6 +2,15 @@
 
 Newest entry first. Updated at the end of each milestone (and each session).
 
+## 1 Dec 2026: M11 finished (dry run green); Stryker deferred past v1
+
+- **Done:** `release.yml` dispatched from main with `dry_run=true`: run 46652233484, green (web-dry-run, Linux, Windows, macOS, Android; web, desktop-release, apk-release skipped as designed). Artifacts: desktop-windows-latest, desktop-macos-latest, desktop-ubuntu-22.04, web-dist, android-apk. Never run with `dry_run=false`.
+- **PRs this pass (squash-merged, CI green):** #193 Stryker-only vitest config, #194 `Cargo.lock` committed and required, #195 Python 3.12 for the mutation job, #196 and #197 more Stryker exclusions, #198 `inPlace` and `ignoreStatic`, #199 mutation job removed from `release.yml`. Details and the decision log: `docs/review/M11.md`.
+- **Deferred:** mutation testing (no score, no pass mark). It moves to its own workflow after v1 (noted in TEST-PLAN.md and ROADMAP.md).
+- **Left alone (not mine):** #9 release PR, #185 Practice plan, Dependabot #187, #176, #172, #171.
+- **Needs you, by hand:** the release-please token (PAT or GitHub App secret) so a tag starts `release.yml`; test the APK on a real phone; check the emulator screenshots; work through `docs/RELEASE-CHECKLIST.md`; merge #9 when ready, then publish the draft release.
+- **Next step:** M12 (not started).
+
 ## 1 Dec 2026: M11 (desktop, Android, release) built; v1.0.0 release PR left open
 
 - **PRs (squash-merged, CI green):** #174 tests (pending), #175 desktop shell (Tauri 2), #177 Windows fix, #178 Android APK in CI, #179 size budgets, #181 macOS fix, #180 `release.yml`, #182 `RELEASE-CHECKLIST.md`, and this docs PR. Details and decisions: `docs/review/M11.md`.
