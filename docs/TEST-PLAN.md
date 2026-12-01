@@ -118,10 +118,11 @@ Web hosting: Cloudflare (Workers with static assets; `apps/web/public/_headers` 
   at most 100 MB. The budgets are deliberately loose (about 10x the first measurement) so they catch a regression, not noise.
 - Stryker: config in `packages/core/stryker.config.json`; `release.yml` runs it on a `v*` tag and keeps the report as an
   artifact. Stryker uses its own `packages/core/vitest.stryker.config.ts`, which leaves out the whole `tests/perf`
-  folder and the SH-13 200,000-nested-calls stress test in `driver.test.ts`. Instrumented code is several times
-  slower, and speed and memory tests measure the machine, not the logic, so they say nothing about mutants and time
+  folder, the SH-13 200,000-nested-calls stress test in `driver.test.ts` and the SH-14 20-million-step debugger session in
+  `tests/debugger`. Instrumented code is several times slower,
+  and speed and memory tests measure the machine, not the logic, so they say nothing about mutants and time
   out in Stryker's initial dry run. The tests and their timeouts are unchanged, and the normal config, `pnpm check`
-  and CI still run them all. Stryker stays CI-only. If another test needs more time under instrumentation, raise
-  `timeoutFactor`/`timeoutMS` in `stryker.config.json` (Stryker-only) instead of excluding it.
+  and CI still run them all. Stryker stays CI-only. `timeoutFactor`/`timeoutMS` in `stryker.config.json` (Stryker-only) can give more time to
+  tests that set no timeout of their own; a timeout written inside a test cannot be raised from config.
   No score is recorded yet and the pass mark (`thresholds.break`) is NOT set: set it from the first CI score
   (docs/review/M11.md). It is run with `pnpm dlx` in CI because its dependencies (rxjs) were not in the offline store.
