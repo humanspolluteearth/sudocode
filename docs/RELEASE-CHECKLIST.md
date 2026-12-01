@@ -9,7 +9,7 @@ so Windows and macOS show a "unknown publisher" warning; that is expected.
 - [ ] `pnpm check` exits 0 on an up-to-date `main`.
 - [ ] `docs/review/QUESTIONS.md` has no open question that could teach a student a wrong rule.
 - [ ] The release-please token exists (a personal token in the repository secrets), so the `v*` tag starts `release.yml`.
-- Deferred past v1: the Stryker score and pass mark in `docs/TEST-PLAN.md` (mutation testing moves to its own workflow after v1).
+- [ ] (Deferred past v1, may stay unticked) The Stryker score and pass mark in `docs/TEST-PLAN.md` (mutation testing moves to its own workflow after v1).
 - [ ] `Cargo.lock` from the `platforms` artifact is committed (the Rust crates are then pinned).
 
 ## Web
