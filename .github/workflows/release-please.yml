@@ -24,7 +24,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
     steps:
       - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         with:
           # The tag and release made with GITHUB_TOKEN do not start release.yml. The owner's token (repository secret
           # RELEASE_PLEASE_TOKEN) does, so merging the release PR builds the installers and APK and attaches them to the
